@@ -9,7 +9,6 @@ struct TrackerButtonStyle: ButtonStyle {
             .padding(.vertical, 12)
             .foregroundStyle(.white)
             .background(Color.accentColor)
-            .scaleEffect(configuration.isPressed ? 0.97 : 1)
     }
 }
 
