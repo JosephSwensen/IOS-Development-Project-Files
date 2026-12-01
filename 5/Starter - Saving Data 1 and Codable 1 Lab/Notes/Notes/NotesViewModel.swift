@@ -10,14 +10,19 @@ import SwiftUI
 @Observable
 class NotesViewModel {
     
+    var errorMessage: String = ""
+    var isShowing: Bool = false
     
-    var notes: [Note] = Note.sampleNotes {
+    private let fileURL = URL.documentsDirectory.appending(path: "notes.json")
+    
+    var notes: [Note] = [] {
         didSet {
             saveNotes()
         }
     }
 
     init() {
+        print(fileURL)
         loadNotes()
     }
 
@@ -35,21 +40,21 @@ class NotesViewModel {
             let encoder = JSONEncoder()
             encoder.outputFormatting = .prettyPrinted
             
-           let notesData = try encoder.encode(notes)
-            UserDefaults.standard.set(notesData, forKey: SettingsKey.savedNotes)
-            let notesDataString = String(data: notesData, encoding: .utf8)
-            if let notesDataString {
-                print(notesDataString)
-            } else {
-                print("No notes Found")
-            }
+            let notesData = try encoder.encode(notes)
+            
+            try notesData.write(to: fileURL)
         } catch {
+            errorMessage = "Your notes couldn't be loaded"
             print("Couldn't save notes: \(error)")
         }
     }
     
     func loadNotes() {
-        guard let savedNotes = UserDefaults.standard.data(forKey: SettingsKey.savedNotes) else {
+        guard FileManager.default.fileExists(atPath: fileURL.path()) else {
+            return
+        }
+        
+        guard let savedNotes = try? Data(contentsOf: fileURL) else {
             return
         }
         

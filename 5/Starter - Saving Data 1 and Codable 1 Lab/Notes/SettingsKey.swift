@@ -7,5 +7,4 @@
 
 struct SettingsKey {
     static let showBodyPreview: String = "showBodyPreview"
-    static let savedNotes: String = "savedNotes"
 }
