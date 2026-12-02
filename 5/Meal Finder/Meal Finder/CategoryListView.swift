@@ -7,33 +7,61 @@
 
 import SwiftUI
 
+
 struct CategoryListView: View {
-    @State private var categories: [MealCategory] = []
-    
+    @State private var viewModel = CategoryListViewModel()
+
     var body: some View {
         NavigationStack {
-            List {
-                ForEach(categories, id: \.idCategory) { category in
-                    Text(category.strCategory)
-                        .font(.headline)
-                    Text(category.strCategoryDescription)
-                        .font(.caption)
-                        .lineLimit(2)
+            Group {
+                switch viewModel.state {
+                case .loading:
+                    ProgressView()
+                case .loaded(let categories):
+                    List {
+                        ForEach(categories, id: \.idCategory) { category in
+                            HStack {
+                                AsyncImage(url: URL(string: category.strCategoryThumb)) { imageIsLoading in
+                                    switch imageIsLoading {
+                                    case .empty:
+                                        ProgressView()
+                                    case .success(let image):
+                                        image
+                                            .resizable()
+                                            .scaledToFit()
+                                    case .failure:
+                                        Image(systemName: "photo")
+                                    @unknown default:
+                                    ProgressView()
+                                    }
+                                }
+                                .frame(width: 60, height: 60)
+
+                                VStack(alignment: .leading) {
+                                    Text(category.strCategory)
+                                        .font(.headline)
+                                    Text(category.strCategoryDescription)
+                                        .font(.caption)
+                                        .lineLimit(2)
+                                }
+                            }
+                        }
+                    }
+                case .failed(let message):
+                    VStack {
+                        Text(message)
+                        Button("Try Again") {
+                            Task {
+                                await viewModel.loadCategories()
+                            }
+                        }
+                    }
                 }
             }
+            .navigationTitle("Categories")
         }
-        .navigationTitle("Categories")
         .task {
-            let categoriesURL = URL(string: "https://www.themealdb.com/api/json/v1/1/categories.php")!
-            do {
-                let (data, response) = try await URLSession.shared.data(from: categoriesURL)
-                guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 else { return }
-
-                let decoder = JSONDecoder()
-                try decoder.decode(CategoryListResponse.self, from: data)
-            } catch {
-                print(error)
-            }
+            await viewModel.loadCategories()
         }
     }
 }
