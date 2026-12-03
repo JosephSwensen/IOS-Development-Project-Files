@@ -27,7 +27,16 @@ let harvestData = Data(harvestJSON.utf8)
 
  Decode `harvestData` into a `Harvest`, and print `farmName` when it works. Add a `catch DecodingError.keyNotFound(let key, _)` above your general `catch`. Inside it, print `"Missing key: \(key.stringValue)"`.
  */
-
+do {
+    let decoder = JSONDecoder()
+    
+    let decoded = try decoder.decode(Harvest.self, from: harvestData)
+    print(decoded.farmName)
+} catch DecodingError.keyNotFound(let key, _) {
+    
+} catch {
+    print(error)
+}
 
 
 

@@ -32,7 +32,17 @@ let harvestData = Data(harvestJSON.utf8)
 
 
 //:  Decode `harvestData` into a `Harvest` and print the whole `error` in the `catch`. Run it once to check that it decodes.
-
+do {
+    let decoder = JSONDecoder()
+    
+    let decoded = try decoder.decode(Harvest.self, from: harvestData)
+    print(decoded.farmName)
+    for crop in decoded.crops {
+        print("\(crop.name) \(crop.pounds)")
+    }
+} catch {
+    print(error)
+}
 
 
 
