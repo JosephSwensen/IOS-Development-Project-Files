@@ -14,8 +14,24 @@ let marketDaysData = Data(marketDaysJSON.utf8)
 
  Make a struct named `MarketDay` with `location: String`, `opensAt: Date` and `closesAt: Date`. Decode `marketDaysData` into `[MarketDay]` with a plain `JSONDecoder()` and run the playground. The console should show an error that starts with `typeMismatch` and says it expected a `Double` but found a string.
  */
+struct MarketDay: Codable {
+    var location: String
+    var opensAt: Date
+    var closesAt: Date
+}
 
-
+do {
+    let decoder = JSONDecoder()
+    decoder.dateDecodingStrategy = .iso8601
+    
+    let decoded = try decoder.decode([MarketDay].self, from: marketDaysData)
+    
+    for marketDay in decoded {
+        print("\(marketDay.location): \(marketDay.opensAt.formatted(date: .abbreviated, time: .shortened)) \(marketDay.closesAt.formatted(date: .omitted, time: .shortened))")
+    }
+} catch {
+    print(error)
+}
 
 
 

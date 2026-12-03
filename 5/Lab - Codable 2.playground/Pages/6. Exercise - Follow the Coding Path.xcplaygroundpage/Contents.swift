@@ -23,7 +23,7 @@ let harvestJSON = """
     "crops": [
         { "name": "Carrots", "pounds": 120 },
         { "name": "Beets", "pounds": 85 },
-        { "name": "Kale", "pounds": "40" },
+        { "name": "Kale", "pounds": 40 },
         { "name": "Onions", "pounds": 200 }
     ]
 }
@@ -32,7 +32,18 @@ let harvestData = Data(harvestJSON.utf8)
 
 
 //:  Decode `harvestData` into a `Harvest`. Print the whole `error` in the `catch`. Run the playground, and use the error's kind and its `codingPath` to find the bad value.
-
+do {
+    let decoder = JSONDecoder()
+    
+    let decoded = try decoder.decode(Harvest.self, from: harvestData)
+    var totalPounds = 0
+    for crop in decoded.crops {
+        totalPounds += crop.pounds
+    }
+    print("\(decoded.farmName) harvested \(totalPounds) pounds")
+} catch {
+    print(error)
+}
 
 
 
