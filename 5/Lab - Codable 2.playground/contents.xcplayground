@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<playground version='6.0' target-platform='macos' display-mode='rendered' executeOnSourceChanges='true'>
+    <pages>
+        <page name='1. Exercise - CodingKeys'/>
+        <page name='2. Exercise - The snake_case Shortcut'/>
+        <page name='3. Exercise - Nested JSON'/>
+        <page name='4. Exercise - Optional Fields'/>
+        <page name='5. Exercise - Dates'/>
+        <page name='6. Exercise - Follow the Coding Path'/>
+        <page name='7. Exercise - Break It Three Ways'/>
+        <page name='8. Exercise - Catch One Kind of Error'/>
+        <page name='9. Black Diamond - Dates Without Times'/>
+    </pages>
+</playground>
