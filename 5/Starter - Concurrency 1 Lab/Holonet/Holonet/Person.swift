@@ -26,3 +26,15 @@ struct PeopleSearchResponse: Codable {
     var next: String?
     var results: [Person]
 }
+
+struct Planet: Codable {
+    var name: String
+    var climate: String
+    var population: String
+}
+
+struct Film: Codable {
+    var title: String
+    var episodeId: Int
+    var releaseDate: String
+}

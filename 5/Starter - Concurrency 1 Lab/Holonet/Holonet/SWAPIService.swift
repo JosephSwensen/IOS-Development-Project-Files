@@ -8,30 +8,66 @@ import Foundation
 struct SWAPIService {
     let baseURL = "https://swapi.dev/api"
 
-    // Part 2: Write fetchPerson(id:) here
-    func fetchPerson(id: Int) async -> Person? {
-        try? await Task.sleep(for: .seconds(1))
-        
-        guard let url = URL(string:"\(baseURL)/people/\(id)/") else {
-            return nil
-        }
-        
-        do {
-            let (data, response) = try await URLSession.shared.data(from: url)
-            guard let httpResponse = response as? HTTPURLResponse,
-                  httpResponse.statusCode == 200 else {
-                return nil
-            }
+    func fetchPerson(id: Int) async throws -> Person {
+        try await Task.sleep(for: .seconds(1))
 
-            let decoder = JSONDecoder()
-            decoder.keyDecodingStrategy = .convertFromSnakeCase
-            return try decoder.decode(Person.self, from: data)
-        } catch {
-            print(error)
-            return nil
+        guard let url = URL(string: "\(baseURL)/people/\(id)/") else {
+            throw SWAPIError.badURL
         }
+
+        let (data, response) = try await URLSession.shared.data(from: url)
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw URLError(.badServerResponse)
+        }
+        guard httpResponse.statusCode == 200 else {
+            throw SWAPIError.badStatusCode(httpResponse.statusCode)
+        }
+
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        return try decoder.decode(Person.self, from: data)
     }
-    
+
+    func fetchPlanet(from urlString: String) async throws -> Planet {
+        try await Task.sleep(for: .seconds(1))
+
+        guard let url = URL(string: urlString) else {
+            throw SWAPIError.badURL
+        }
+
+        let (data, response) = try await URLSession.shared.data(from: url)
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw URLError(.badServerResponse)
+        }
+        guard httpResponse.statusCode == 200 else {
+            throw SWAPIError.badStatusCode(httpResponse.statusCode)
+        }
+
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        return try decoder.decode(Planet.self, from: data)
+    }
+
+    func fetchFilm(from urlString: String) async throws -> Film {
+        try await Task.sleep(for: .seconds(1))
+
+        guard let url = URL(string: urlString) else {
+            throw SWAPIError.badURL
+        }
+
+        let (data, response) = try await URLSession.shared.data(from: url)
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw URLError(.badServerResponse)
+        }
+        guard httpResponse.statusCode == 200 else {
+            throw SWAPIError.badStatusCode(httpResponse.statusCode)
+        }
+
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        return try decoder.decode(Film.self, from: data)
+    }
+
     func searchPeople(matching searchText: String) async -> [Person]? {
         guard var urlComponents = URLComponents(string: "\(baseURL)/people/") else {
             return nil

@@ -33,7 +33,7 @@ do {
     let decoded = try decoder.decode(Harvest.self, from: harvestData)
     print(decoded.farmName)
 } catch DecodingError.keyNotFound(let key, _) {
-    
+    print("Missing key: \(key.stringValue)")
 } catch {
     print(error)
 }
