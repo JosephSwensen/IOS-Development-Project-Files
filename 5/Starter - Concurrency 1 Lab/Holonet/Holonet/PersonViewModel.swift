@@ -25,7 +25,17 @@ enum PersonState {
 class PersonViewModel {
     var state: PersonState = .loading
     var currentID = 1
-    private let service = SWAPIService()
+    private let service: SWAPIService
+    let requestLog: RequestLog
+    var requestCount = 0
+    let historyStore = SearchHistoryStore()
+    
+    init() {
+        let log = RequestLog()
+        requestLog = log
+        service = SWAPIService(requestLog: log)
+    }
+    
     
     func loadPerson() async {
         let startTime = Date()
@@ -43,10 +53,18 @@ class PersonViewModel {
         } catch {
             state = .failed(error.localizedDescription)
         }
+        requestCount = await requestLog.requestCount
     }
     
     func loadNextPerson() async {
         currentID += 1
         await loadPerson()
+    }
+    
+    func saveHistory() async {
+        var history = SearchHistory()
+        history.searches.append("Luke")
+        await historyStore.save(history)
+        history.searches.append("Leia")
     }
 }

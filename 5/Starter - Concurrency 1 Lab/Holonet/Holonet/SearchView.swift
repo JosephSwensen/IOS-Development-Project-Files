@@ -11,7 +11,7 @@ struct SearchView: View {
     @State private var searchText = ""
     @State private var results: [Person] = []
     @State private var message = "Search for a person by name."
-    private let service = SWAPIService()
+    private let service = SWAPIService(requestLog: RequestLog())
     
     func search() async {
         if searchText.isEmpty {

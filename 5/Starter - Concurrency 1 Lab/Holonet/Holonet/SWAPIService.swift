@@ -7,13 +7,15 @@ import Foundation
 
 struct SWAPIService {
     let baseURL = "https://swapi.dev/api"
-
+    let requestLog: RequestLog
+    
     func fetchPerson(id: Int) async throws -> Person {
         try await Task.sleep(for: .seconds(1))
 
         guard let url = URL(string: "\(baseURL)/people/\(id)/") else {
             throw SWAPIError.badURL
         }
+        await requestLog.recordRequest(to: url.absoluteString)
 
         let (data, response) = try await URLSession.shared.data(from: url)
         guard let httpResponse = response as? HTTPURLResponse else {
@@ -34,6 +36,7 @@ struct SWAPIService {
         guard let url = URL(string: urlString) else {
             throw SWAPIError.badURL
         }
+        await requestLog.recordRequest(to: url.absoluteString)
 
         let (data, response) = try await URLSession.shared.data(from: url)
         guard let httpResponse = response as? HTTPURLResponse else {
@@ -54,6 +57,7 @@ struct SWAPIService {
         guard let url = URL(string: urlString) else {
             throw SWAPIError.badURL
         }
+        await requestLog.recordRequest(to: url.absoluteString)
 
         let (data, response) = try await URLSession.shared.data(from: url)
         guard let httpResponse = response as? HTTPURLResponse else {
@@ -68,7 +72,7 @@ struct SWAPIService {
         return try decoder.decode(Film.self, from: data)
     }
 
-    func searchPeople(matching searchText: String) async -> [Person]? {
+    func searchPeople(matching searchText: String) async  throws -> [Person] {
         guard var urlComponents = URLComponents(string: "\(baseURL)/people/") else {
             return nil
         }

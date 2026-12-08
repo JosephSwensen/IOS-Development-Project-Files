@@ -31,6 +31,8 @@ struct PersonView: View {
 
                 Text("Person #\(viewModel.currentID)")
                     .foregroundStyle(.secondary)
+                
+                Text("Requests: \(viewModel.requestCount)")
 
                 Button("Next Person") {
                     Task {
