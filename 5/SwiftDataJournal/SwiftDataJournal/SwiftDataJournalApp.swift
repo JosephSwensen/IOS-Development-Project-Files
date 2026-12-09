@@ -12,7 +12,7 @@ import SwiftData
 struct SwiftDataJournalApp: App {
     var sharedModelContainer: ModelContainer = {
         let schema = Schema([
-            EntryModel.self,
+            Journal.self,
         ])
         let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
 

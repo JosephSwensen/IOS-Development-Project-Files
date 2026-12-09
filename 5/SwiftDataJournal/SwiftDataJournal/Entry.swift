@@ -14,6 +14,7 @@ class EntryModel: Identifiable {
     var body: String
     var createdAt: Date
     var updatedAt: Date
+    var journal: Journal?
     
     init(id: UUID = UUID(), title: String, body: String, createdAt: Date, updatedAt: Date) {
         self.id = id
@@ -21,5 +22,6 @@ class EntryModel: Identifiable {
         self.body = body
         self.createdAt = createdAt
         self.updatedAt = updatedAt
+        self.journal = journal
     }
 }

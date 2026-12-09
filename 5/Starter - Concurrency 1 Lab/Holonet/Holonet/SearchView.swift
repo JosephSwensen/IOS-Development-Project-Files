@@ -8,34 +8,15 @@
 import SwiftUI
 
 struct SearchView: View {
-    @State private var searchText = ""
-    @State private var results: [Person] = []
-    @State private var message = "Search for a person by name."
-    private let service = SWAPIService(requestLog: RequestLog())
-    
-    func search() async {
-        if searchText.isEmpty {
-            results = []
-            message = "Search for a person by name."
-            return
-        }
-        results = []
-        message = "Searching..."
-        if let people = await service.searchPeople(matching: searchText) {
-            results = people
-            message = people.isEmpty ? "No one found." : ""
-        } else {
-            message = "The search didn't work. Try again."
-        }
-    }
-    
+    @State private var viewModel = SearchViewModel()
+
     var body: some View {
         NavigationStack {
-            if !message.isEmpty {
-                Text(message)
+            if !viewModel.message.isEmpty {
+                Text(viewModel.message)
             }
             List {
-                ForEach(results) { result in
+                ForEach(viewModel.results) { result in
                     VStack {
                         Text(result.name)
                         Text(result.birthYear)
@@ -43,11 +24,9 @@ struct SearchView: View {
                     }
                 }
             }
-            .searchable(text: $searchText)
-            .onSubmit(of: .search) {
-                Task {
-                    await search()
-                }
+            .searchable(text: $viewModel.searchText)
+            .onChange(of: viewModel.searchText) {
+                viewModel.searchTextChanged()
             }
         }
         .navigationTitle("Search")

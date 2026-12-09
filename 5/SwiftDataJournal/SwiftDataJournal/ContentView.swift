@@ -11,18 +11,19 @@ import SwiftData
 struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
     @Query private var entrys: [EntryModel]
+    @Query private var journals: [Journal]
     @State var showSheet: Bool = false
 
     var body: some View {
         NavigationSplitView {
             List {
-                ForEach(entrys) { entry in
+                ForEach(journals) { journal in
                     NavigationLink {
-                        AddEditEntryView(entry: entry)
+                        JournalView(journal: journal)
                     } label: {
                         VStack {
-                            Text(entry.title)
-                            Text("\(entry.createdAt)")
+                            Text(journal.journalTitle)
+                            Text("Entry Count: \(journal.entryCount)")
                         }
                     }
                 }
@@ -37,7 +38,7 @@ struct ContentView: View {
                         Label("Add Item", systemImage: "plus")
                     }
                     .sheet(isPresented: $showSheet) {
-                        AddEditEntryView()
+                        AddJournalView()
                     }
                 }
             }
@@ -53,7 +54,7 @@ struct ContentView: View {
     private func deleteItems(offsets: IndexSet) {
         withAnimation {
             for index in offsets {
-                modelContext.delete(entrys[index])
+                modelContext.delete(journals[index])
             }
         }
     }

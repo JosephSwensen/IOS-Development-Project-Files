@@ -72,32 +72,30 @@ struct SWAPIService {
         return try decoder.decode(Film.self, from: data)
     }
 
-    func searchPeople(matching searchText: String) async  throws -> [Person] {
+    func searchPeople(matching searchText: String) async throws -> [Person] {
         guard var urlComponents = URLComponents(string: "\(baseURL)/people/") else {
-            return nil
+            throw SWAPIError.badURL
         }
         urlComponents.queryItems = [URLQueryItem(name: "search", value: searchText)]
 
         guard let url = urlComponents.url else {
-            return nil
+            throw SWAPIError.badURL
         }
 
         var request = URLRequest(url: url)
         request.setValue("application/json", forHTTPHeaderField: "Accept")
 
-        do {
-            let (data, response) = try await URLSession.shared.data(for: request)
-            guard let httpResponse = response as? HTTPURLResponse,
-                  httpResponse.statusCode == 200 else {
-                return nil
-            }
-
-            let decoder = JSONDecoder()
-            decoder.keyDecodingStrategy = .convertFromSnakeCase
-            return try decoder.decode(PeopleSearchResponse.self, from: data).results
-        } catch {
-            print(error)
-            return nil
+        await requestLog.recordRequest(to: url.absoluteString)
+        let (data, response) = try await URLSession.shared.data(for: request)
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw URLError(.badServerResponse)
         }
+        guard httpResponse.statusCode == 200 else {
+            throw SWAPIError.badStatusCode(httpResponse.statusCode)
+        }
+
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        return try decoder.decode(PeopleSearchResponse.self, from: data).results
     }
 }
