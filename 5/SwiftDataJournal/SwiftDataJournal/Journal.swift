@@ -15,14 +15,13 @@ class Journal: Identifiable {
     var id: UUID = UUID()
     var journalTitle: String = ""
     var entryCount: Int = 0
+    @Relationship(deleteRule: .cascade, inverse: \EntryModel.journal)
     var entrys: [EntryModel] = []
-    @Relationship(deleteRule: .cascade, inverse: \EntryModel.journal) var entry: EntryModel
     
-    init(id: UUID = UUID(), journalTitle: String = "", entrys: [EntryModel] = [], entryCount: Int = 0, entry: EntryModel) {
+    init(id: UUID = UUID(), journalTitle: String = "", entrys: [EntryModel] = [], entryCount: Int = 0) {
         self.id = id
         self.journalTitle = journalTitle
         self.entrys = entrys
         self.entryCount = entryCount
-        self.entry = entry
     }
 }

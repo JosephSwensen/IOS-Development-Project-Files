@@ -22,7 +22,7 @@ struct JournalView: View {
             List {
                 ForEach(journal!.entrys) { entry in
                     NavigationLink {
-                        AddEditEntryView()
+                        AddEditEntryView(entry: entry, journal: entry.journal)
                        
                     } label: {
                         VStack {
@@ -39,7 +39,7 @@ struct JournalView: View {
                         Label("Add Item", systemImage: "plus")
                     }
                     .sheet(isPresented: $showSheet) {
-                        AddEditEntryView()
+                        AddEditEntryView(journal: journal)
                     }
                 }
             }

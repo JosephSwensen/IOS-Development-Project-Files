@@ -23,14 +23,11 @@ struct AddJournalView: View {
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button("Save") {
-                        if let existing = journal {
+                        if journal != nil {
                             dismiss()
                         } else {
                             
-                            let entry = EntryModel(title: "", body: "", createdAt: Date(), updatedAt: Date())
-                            modelContext.insert(entry)
-                            
-                            let newJournal = Journal(journalTitle: AddJournalTitleText, entry: entry)
+                            let newJournal = Journal(journalTitle: AddJournalTitleText)
                             modelContext.insert(newJournal)
                             
                             dismiss()

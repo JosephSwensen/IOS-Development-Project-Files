@@ -62,5 +62,5 @@ struct ContentView: View {
 
 #Preview {
     ContentView()
-        .modelContainer(for: EntryModel.self, inMemory: true)
+        .modelContainer(for: Journal.self, inMemory: true)
 }

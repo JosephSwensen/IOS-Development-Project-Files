@@ -22,6 +22,6 @@ class EntryModel: Identifiable {
         self.body = body
         self.createdAt = createdAt
         self.updatedAt = updatedAt
-        self.journal = journal
+        self.journal = nil
     }
 }
