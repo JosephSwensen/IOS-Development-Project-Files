@@ -34,7 +34,7 @@ struct DogListCell: View {
             List {
                 ForEach(savedDogs, id: \.self) { dog in
                     NavigationLink {
-                        
+                        DogScreen(name: dog.name, dogPic: dog.image, savedDog: dog)
                     } label: {
                         Label(dog.name, systemImage: "dog")
                     }
