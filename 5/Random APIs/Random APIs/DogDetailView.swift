@@ -11,8 +11,9 @@ import SwiftUI
 
 struct DogDetailView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.dismiss) private var dismiss
     @State var dogImage: URL?
-    @Binding var dogName: String
+    @State var dogName: String = ""
     
     var body: some View {
         VStack {
@@ -35,8 +36,9 @@ struct DogDetailView: View {
                     .frame(width:300)
                 
                 Button("Save") {
-                    modelContext.insert(dogName)
-                    modelContext.insert(dogImage)
+                    let dog = SavedDog(name: dogName, image: dogImage!)
+                    modelContext.insert(dog)
+                    dismiss()
                 }
                 .padding()
             }
