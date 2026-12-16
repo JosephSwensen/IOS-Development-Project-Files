@@ -36,10 +36,12 @@ struct DogDetailView: View {
                     .frame(width:300)
                 
                 Button("Save") {
-                    let dog = SavedDog(name: dogName, image: dogImage!)
+                    guard let dogImage else { return }
+                    let dog = SavedDog(name: dogName, image: dogImage)
                     modelContext.insert(dog)
                     dismiss()
                 }
+                .disabled(dogImage == nil)
                 .padding()
             }
             .task {
@@ -53,4 +55,5 @@ struct DogDetailView: View {
 
 #Preview {
     DogDetailView()
+        .modelContainer(for: SavedDog.self, inMemory: true)
 }
