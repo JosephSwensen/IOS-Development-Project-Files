@@ -13,7 +13,6 @@ class SavedDog: Identifiable, Hashable {
     var id = UUID()
     var name: String
     var image: URL
-    // Supply a migration default for dogs saved before sortOrder was added.
     var sortOrder: Int = 0
     
     init(id: UUID = UUID(), name: String, image: URL, sortOrder: Int = 0) {
@@ -27,7 +26,6 @@ class SavedDog: Identifiable, Hashable {
 struct DogListCell: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \SavedDog.sortOrder) private var savedDogs: [SavedDog]
-    @State var isSheet: Bool = false
     
     var body: some View {
         NavigationStack {
@@ -55,16 +53,13 @@ struct DogListCell: View {
             }
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    Button("+") {
-                        isSheet = true
+                    NavigationLink("Add dog") {
+                        DogDetailView()
                     }
                 }
                 ToolbarItem(placement: .navigationBarLeading) {
                         EditButton()
                 }
-            }
-            .sheet(isPresented: $isSheet) {
-                DogDetailView()
             }
         }
     }

@@ -17,6 +17,12 @@ struct ContentView: View {
             .tabItem {
                 Label("Dog", systemImage: "dog")
             }
+            NavigationStack {
+                RepresentativeView()
+            }
+            .tabItem {
+                Label("Representative", systemImage: "person")
+            }
         }
     }
 
