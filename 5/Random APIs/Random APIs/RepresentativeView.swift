@@ -9,22 +9,53 @@ import SwiftUI
 import Foundation
 
 struct RepresentativeView: View {
+    let options = ["Senators", "Representative"]
+    @State private var selectedOption: String = "Senators"
     @State private var search: String = ""
-    @State private var results: [Representative] = []
-    var representativeAPI: RepresentativeAPIController?
+    @State private var representativesResults: [Representative] = []
+    @State private var senatorsResults: [Representative] = []
+    private let representativeAPI = RepresentativeAPIController()
 
     var body: some View {
-        List(results) { representative in
-            Text(representative.name)
+        VStack {
+            Picker("Search:", selection: $selectedOption) {
+                ForEach(options, id: \.self) { option in
+                    Text(option)
+                }
+            }
+            if selectedOption == "Representative" {
+                List(representativesResults) { representative in
+                    Text(representative.name)
+                }
+                .searchable(text: $search)
+            } else {
+                List(senatorsResults) { senator in
+                    Text(senator.name)
+                }
+                .searchable(text: $search)
+            }
         }
-        .searchable(text: $search)
         .task(id: search) {
-            guard !search.isEmpty, let api = representativeAPI else { return }
-            
+            let query = search.trimmingCharacters(in: .whitespacesAndNewlines)
+
+            guard !query.isEmpty else {
+                representativesResults = []
+                senatorsResults = []
+                return
+            }
+
             do {
-                results = try await api.fetchRepresentatives(zip: search)!
+                representativesResults = try await representativeAPI.fetchRepresentatives(zip: query) ?? []
             } catch {
+                representativesResults = []
                 print("Error fetching representatives: \(error)")
+            }
+
+            do {
+                senatorsResults = try await representativeAPI.fetchsenators(zip: query) ?? []
+            } catch {
+                senatorsResults = []
+                print("Error fetching senators: \(error)")
             }
         }
     }

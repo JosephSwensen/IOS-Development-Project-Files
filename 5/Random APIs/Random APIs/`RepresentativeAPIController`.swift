@@ -13,7 +13,6 @@ struct RepresentativeResponse: Codable {
 }
 
 struct Representative: Codable, Identifiable {
-    let id: UUID
     let name: String
     let party: String
     let state: String
@@ -21,6 +20,10 @@ struct Representative: Codable, Identifiable {
     let phone: String
     let office: String
     let link: String
+    
+    var id: String {
+        link
+    }
 }
 
 protocol RepresentativeAPIControllerProtocol {
@@ -30,12 +33,52 @@ protocol RepresentativeAPIControllerProtocol {
 class RepresentativeAPIController: RepresentativeAPIControllerProtocol {
     
     func fetchRepresentatives(zip: String) async throws -> [Representative]? {
-        let url = URL(string: "https://whoismyrepresentative.com/getall_mems.php?zip=\(zip)&output=json")!
+        let query = zip.trimmingCharacters(in: .whitespacesAndNewlines)
+        let targetURL: URL?
 
-        let (data, _) = try await URLSession.shared.data(from: url)
+        if Int(query) != nil {
+            targetURL = URL(string: "https://whoismyrepresentative.com/getall_mems.php?zip=\(query)&output=json")
+        } else {
+            targetURL = URL(string: "https://whoismyrepresentative.com/getall_reps_bystate.php?state=\(query)&output=json")
+        }
 
-        let response = try JSONDecoder().decode(RepresentativeResponse.self, from: data)
+        guard let url = targetURL else {
+            return nil
+        }
 
-        return response.results
+        let (data, response) = try await URLSession.shared.data(from: url)
+
+        guard let http = response as? HTTPURLResponse,
+              200 == http.statusCode else {
+            throw URLError(.badServerResponse)
+        }
+
+        let responseData = try JSONDecoder().decode(RepresentativeResponse.self, from: data)
+        return responseData.results
+    }
+
+    func fetchsenators(zip: String) async throws -> [Representative]? {
+        let query = zip.trimmingCharacters(in: .whitespacesAndNewlines)
+        let targetURL: URL?
+
+        if Int(query) != nil {
+            targetURL = URL(string: "https://whoismyrepresentative.com/getall_mems.php?zip=\(query)&output=json")
+        } else {
+            targetURL = URL(string: "https://whoismyrepresentative.com/getall_sens_bystate.php?state=\(query)&output=json")
+        }
+
+        guard let url = targetURL else {
+            return nil
+        }
+
+        let (data, response) = try await URLSession.shared.data(from: url)
+
+        guard let http = response as? HTTPURLResponse,
+              200 == http.statusCode else {
+            throw URLError(.badServerResponse)
+        }
+
+        let responseData = try JSONDecoder().decode(RepresentativeResponse.self, from: data)
+        return responseData.results
     }
 }
