@@ -1,10 +1,3 @@
-//
-//  DogDetailView.swift
-//  Random APIs
-//
-//  Created by Joseph Swensen on 12/15/26.
-//
-
 import SwiftData
 import Foundation
 import SwiftUI
@@ -12,48 +5,88 @@ import SwiftUI
 struct DogDetailView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
-    @State var dogImage: URL?
-    @State var dogName: String = ""
-    
+
+    private let service: any DogAPIServiceProtocol
+    @State private var dogImage: URL?
+    @State private var dogAssetName: String?
+    @State private var dogName = ""
+
+    init(service: any DogAPIServiceProtocol = DogAPIService()) {
+        self.service = service
+    }
+
     var body: some View {
-        VStack {
-            Group {
-                if let url = dogImage {
-                    AsyncImage(url: url) { image in
-                        image
-                            .resizable()
-                            .scaledToFill()
-                            .frame(width: 400, height: 400)
-                            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-                    } placeholder: {
-                        ProgressView()
-                    }
-                    
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                Text("Meet your new dog")
+                    .font(.title2.weight(.semibold))
+                    .foregroundStyle(.green)
+
+                dogImageView
+
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Name")
+                        .font(.headline)
+
+                    TextField("Enter a name", text: $dogName)
+                        .textFieldStyle(.roundedBorder)
                 }
-                TextField("Enter name for dog", text: $dogName)
-                    .padding()
-                    .textFieldStyle(.roundedBorder)
-                    .frame(width:300)
-                
-                Button("Save") {
+
+                Button {
                     guard let dogImage else { return }
-                    let dog = SavedDog(name: dogName, image: dogImage)
-                    modelContext.insert(dog)
+                    modelContext.insert(SavedDog(name: dogName, image: dogImage))
                     dismiss()
+                } label: {
+                    Label("Save Dog", systemImage: "checkmark")
+                        .frame(maxWidth: .infinity)
                 }
-                .disabled(dogImage == nil)
-                .padding()
+                .buttonStyle(.borderedProminent)
+                .tint(.green)
+                .disabled(dogImage == nil || dogName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
-            .task {
-                let DogAPIService = DogAPIService()
-                
-                dogImage = try? await DogAPIService.getRandomDog()
+            .padding()
+        }
+        .navigationTitle("New Dog")
+        .navigationBarTitleDisplayMode(.inline)
+        .task {
+            dogAssetName = try? await service.getRandomDogAssetName()
+            if dogAssetName == nil {
+                dogImage = try? await service.getRandomDog()
             }
+        }
+    }
+
+    @ViewBuilder
+    private var dogImageView: some View {
+        if let dogAssetName {
+            Image(dogAssetName)
+                .resizable()
+                .scaledToFill()
+                .frame(maxWidth: .infinity, minHeight: 260, maxHeight: 340)
+                .background(Color.green.opacity(0.12))
+                .clipShape(RoundedRectangle(cornerRadius: 16))
+        } else if let dogImage {
+            AsyncImage(url: dogImage) { image in
+                image
+                    .resizable()
+                    .scaledToFill()
+            } placeholder: {
+                ProgressView()
+                    .frame(maxWidth: .infinity, minHeight: 260)
+            }
+            .frame(maxWidth: .infinity, minHeight: 260, maxHeight: 340)
+            .background(Color.green.opacity(0.12))
+            .clipShape(RoundedRectangle(cornerRadius: 16))
+        } else {
+            ProgressView()
+                .frame(maxWidth: .infinity, minHeight: 260)
         }
     }
 }
 
 #Preview {
-    DogDetailView()
-        .modelContainer(for: SavedDog.self, inMemory: true)
+    NavigationStack {
+        DogDetailView(service: FakeDogAPIService())
+    }
+    .modelContainer(for: SavedDog.self, inMemory: true)
 }

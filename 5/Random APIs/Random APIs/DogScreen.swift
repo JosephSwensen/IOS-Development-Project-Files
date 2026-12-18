@@ -1,10 +1,3 @@
-//
-//  DogScreen.swift
-//  Random APIs
-//
-//  Created by Joseph Swensen on 12/16/26.
-//
-
 import SwiftUI
 import SwiftData
 import Foundation
@@ -16,33 +9,48 @@ struct DogScreen: View {
     @State var dogPic: URL
     @State var newName: String = ""
     @State var savedDog: SavedDog
-    
+
     var body: some View {
-        VStack {
-            AsyncImage(url: dogPic) { image in
-                image
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: 400, height: 400)
-                    .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-            } placeholder: {
-                ProgressView()
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                Text("Your saved companion")
+                    .font(.title2.weight(.semibold))
+                    .foregroundStyle(.green)
+
+                AsyncImage(url: dogPic) { image in
+                    image
+                        .resizable()
+                        .scaledToFill()
+                } placeholder: {
+                    ProgressView()
+                        .frame(maxWidth: .infinity, minHeight: 260)
+                }
+                .frame(maxWidth: .infinity, minHeight: 260, maxHeight: 340)
+                .background(Color.green.opacity(0.12))
+                .clipShape(RoundedRectangle(cornerRadius: 16))
+
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Name")
+                        .font(.headline)
+
+                    TextField("Enter a name", text: $name)
+                        .textFieldStyle(.roundedBorder)
+                }
+
+                Button {
+                    savedDog.name = name
+                    dismiss()
+                } label: {
+                    Label("Save Changes", systemImage: "checkmark")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(.green)
+                .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
-            
-            TextField("Enter name for dog", text: $name)
-                .padding()
-                .textFieldStyle(.roundedBorder)
-                .frame(width:300)
-            
-            Button("Save") {
-                newName = name
-                let newDog = SavedDog(name: newName, image: dogPic)
-                let deletedDog = savedDog
-                modelContext.delete(deletedDog)
-                modelContext.insert(newDog)
-                dismiss()
-                
-            }
+            .padding()
         }
+        .navigationTitle("Dog Details")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }

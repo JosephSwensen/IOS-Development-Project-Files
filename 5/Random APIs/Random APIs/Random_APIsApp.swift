@@ -13,6 +13,7 @@ struct Random_APIsApp: App {
     var sharedModelContainer: ModelContainer = {
         let schema = Schema([
             SavedDog.self,
+            CachedNobelYear.self,
         ])
         let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
 

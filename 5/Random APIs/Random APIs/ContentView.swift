@@ -1,10 +1,3 @@
-//
-//  ContentView.swift
-//  Random APIs
-//
-//  Created by Joseph Swensen on 12/15/26.
-//
-
 import SwiftUI
 import SwiftData
 
@@ -17,18 +10,26 @@ struct ContentView: View {
             .tabItem {
                 Label("Dog", systemImage: "dog")
             }
+
             NavigationStack {
                 RepresentativeView()
             }
             .tabItem {
                 Label("Representative", systemImage: "person")
             }
-        }
-    }
 
+            NavigationStack {
+                NobelPrizeView()
+            }
+            .tabItem {
+                Label("Nobel", systemImage: "trophy")
+            }
+        }
+        .tint(.green)
+    }
 }
 
 #Preview {
     ContentView()
-        .modelContainer(for: SavedDog.self, inMemory: true)
+        .modelContainer(for: [SavedDog.self, CachedNobelYear.self], inMemory: true)
 }

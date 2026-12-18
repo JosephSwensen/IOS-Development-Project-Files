@@ -1,17 +1,10 @@
-//
-//  RepresentativeView.swift
-//  Random APIs
-//
-//  Created by Joseph Swensen on 12/16/26.
-//
-
 import SwiftUI
 import Foundation
 
 struct RepresentativeView: View {
     let options = ["Senators", "Representative"]
-    @State private var selectedOption: String = "Senators"
-    @State private var search: String = ""
+    @State private var selectedOption = "Senators"
+    @State private var search = ""
     @State private var representativesResults: [Representative] = []
     @State private var senatorsResults: [Representative] = []
     private let representativeAPI = RepresentativeAPIController()
@@ -23,18 +16,22 @@ struct RepresentativeView: View {
                     Text(option)
                 }
             }
+            .pickerStyle(.segmented)
+            .padding(.horizontal)
+
             if selectedOption == "Representative" {
                 List(representativesResults) { representative in
-                    Text(representative.name)
+                    RepresentativeRow(representative: representative)
                 }
-                .searchable(text: $search)
+                .searchable(text: $search, prompt: "ZIP code or state")
             } else {
                 List(senatorsResults) { senator in
-                    Text(senator.name)
+                    RepresentativeRow(representative: senator)
                 }
-                .searchable(text: $search)
+                .searchable(text: $search, prompt: "ZIP code or state")
             }
         }
+        .navigationTitle("Representatives")
         .task(id: search) {
             let query = search.trimmingCharacters(in: .whitespacesAndNewlines)
 
@@ -48,15 +45,29 @@ struct RepresentativeView: View {
                 representativesResults = try await representativeAPI.fetchRepresentatives(zip: query) ?? []
             } catch {
                 representativesResults = []
-                print("Error fetching representatives: \(error)")
             }
 
             do {
                 senatorsResults = try await representativeAPI.fetchsenators(zip: query) ?? []
             } catch {
                 senatorsResults = []
-                print("Error fetching senators: \(error)")
             }
         }
+    }
+}
+
+private struct RepresentativeRow: View {
+    let representative: Representative
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(representative.name)
+                .font(.headline)
+
+            Text("\(representative.party) • \(representative.state)")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .padding(.vertical, 4)
     }
 }
